@@ -184,7 +184,7 @@ function show(d) {
   const dd = DAYS[d-1] || {title:"Day " + d, text:""};
   $("mDay").textContent = `December ${d}`;
   $("mTitle").textContent = dd.title;
-  let h = dd.image ? `<img class="photo" src="${esc(dd.image)}" alt="${esc(dd.title)}" onerror="this.remove()">` : "";
+  let h = dd.image ? `<img class="photo" src="${esc(dd.image)}" alt="${esc(dd.title)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/photos/','/')}else this.remove()">` : "";
   h += (dd.text||"").split("\n").map(t => `<p>${esc(t)}</p>`).join("");
   if (dd.gift) h += `<div class="gift">${esc(dd.gift)}</div>`;
   if (dd.link && /^https?:\/\//.test(dd.link.url)) h += `<p><a href="${esc(dd.link.url)}" target="_blank" rel="noopener">${esc(dd.link.label||"Open")} →</a></p>`;
@@ -235,4 +235,3 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
 </script>
 </body>
 </html>
-
