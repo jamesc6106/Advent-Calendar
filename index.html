@@ -66,6 +66,8 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:
 .card h2{font:700 clamp(28px,4vw,36px)/1.1 Fraunces,serif;margin:4px 0 14px;text-wrap:balance}
 .card p{font:500 23px/1.35 Caveat,cursive;margin:0 0 12px;white-space:pre-line}
 .card .photo{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;border-radius:12px;margin:4px auto 16px;box-shadow:0 6px 18px #0003;transform:rotate(-1deg);border:6px solid #fff}
+.card .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.card .photos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:4px solid #fff;box-shadow:0 4px 12px #0003}
 .card .gift{margin-top:16px;padding:12px 14px;border-radius:12px;background:#f6e3c7;font:600 16px Nunito}
 .card a{color:var(--red)}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#0000000d;font:700 22px Nunito;color:inherit;cursor:pointer}
@@ -116,7 +118,7 @@ const CONFIG = {
 //    {title:"A memory", text:"...", image:"photos/day16.jpg"},
 const DAYS = [
   {title:"Day one, us",            text:"Twenty-five doors, twenty-five little reasons I'm lucky.\nI'm hoping this is on par with your gift giving", image:"photos/day1.jpg"},
-  {title:"A coupon",               text:"Good for one meal request.", gift:"Redeemable in person. No questions asked."}, 
+  {title:"A coupon",               text:"Good for one meal request.", gift:"Redeemable in person. No questions asked, also have you heard of a michelin star?.", images:["photos/day2-1.jpg","photos/day2-2.jpg","photos/day2-3.jpg","photos/day2-4.jpg"]}, 
   {title:"Remember when…",         text:"we first met? I just knew you were the one I wanted for the rest of my life.", image:"photos/day3.jpg"},
   {title:"Song of the day",        text:"This one always makes me think of you.", link:{label:"Play it", url:"https://music.apple.com/us/song/its-you-feat-keshi/1729391415"}},
   {title:"Reason #1",              text:"You make any normal day feel special."},
@@ -180,11 +182,13 @@ $("board").innerHTML = ORDER.map((d, i) => {
 }).join("");
 
 let lastFocus = null;
+const imgTag = (src, alt, cls) => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/photos/','/')}else this.remove()">`;
 function show(d) {
   const dd = DAYS[d-1] || {title:"Day " + d, text:""};
   $("mDay").textContent = `December ${d}`;
   $("mTitle").textContent = dd.title;
-  let h = dd.image ? `<img class="photo" src="${esc(dd.image)}" alt="${esc(dd.title)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/photos/','/')}else this.remove()">` : "";
+  let h = dd.image ? imgTag(dd.image, dd.title, "photo") : "";
+  if (dd.images) h += `<div class="photos">${dd.images.map((src, i) => imgTag(src, dd.title + " photo " + (i + 1), "")).join("")}</div>`;
   h += (dd.text||"").split("\n").map(t => `<p>${esc(t)}</p>`).join("");
   if (dd.gift) h += `<div class="gift">${esc(dd.gift)}</div>`;
   if (dd.link && /^https?:\/\//.test(dd.link.url)) h += `<p><a href="${esc(dd.link.url)}" target="_blank" rel="noopener">${esc(dd.link.label||"Open")} →</a></p>`;
